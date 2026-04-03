@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>PM Report Generator</title>
+  <style>
+    * { box-sizing: border-box; }
+    body { font-family: Arial, sans-serif; max-width: 860px; margin: 40px auto; padding: 0 24px; background: #fafafa; color: #111; }
+    h1 { font-size: 26px; margin-bottom: 4px; }
+    p.sub { color: #666; margin-top: 0; margin-bottom: 28px; }
+    .card { background: #fff; border: 1px solid #e5e5e5; border-radius: 10px; padding: 24px; margin-bottom: 20px; }
+    label { font-size: 13px; font-weight: bold; display: block; margin-bottom: 6px; color: #444; }
+    input[type="text"] { width: 100%; padding: 10px 12px; font-size: 14px; border: 1px solid #ddd; border-radius: 6px; margin-bottom: 16px; }
+    textarea { width: 100%; height: 200px; padding: 12px; font-size: 14px; border: 1px solid #ddd; border-radius: 6px; resize: vertical; }
+    .row { display: flex; gap: 16px; margin-top: 16px; }
+    .row > div { flex: 1; }
+    select { width: 100%; padding: 10px; font-size: 14px; border: 1px solid #ddd; border-radius: 6px; }
+    .btn-generate { margin-top: 20px; width: 100%; padding: 12px; background: #000; color: #fff; border: none; border-radius: 6px; font-size: 15px; cursor: pointer; }
+    .btn-generate:hover { background: #222; }
+    .btn-generate:disabled { background: #999; cursor: not-allowed; }
+    .output { white-space: pre-wrap; font-size: 14px; line-height: 1.8; color: #111; }
+    .copy-btn { margin-top: 16px; padding: 8px 18px; background: #fff; border: 1px solid #ddd; border-radius: 6px; cursor: pointer; font-size: 13px; }
+    .copy-btn:hover { background: #f5f5f5; }
+    .error { background: #fff3f3; border: 1px solid #f5c0c0; color: #c0392b; padding: 12px 16px; border-radius: 6px; margin-bottom: 16px; font-size: 14px; }
+    .spinner { display: none; text-align: center; padding: 12px; font-size: 14px; color: #666; }
+  </style>
+</head>
+<body>
+  <h1>PM Report Generator</h1>
+  <p class="sub">Paste your raw notes, pick a format, get a clean report instantly.</p>
+
+  {% if error %}
+  <div class="error">{{ error }}</div>
+  {% endif %}
+
+  <div class="card">
+    <form method="POST" onsubmit="showLoading()">
+      <label>Cycle or project name</label>
+      <input type="text" name="cycle_name" placeholder="e.g. Cycle 4 · April 1–14" value="{{ form_data.get('cycle_name', '') }}">
+
+      <label>Raw notes</label>
+      <textarea name="notes" placeholder="Paste your raw project notes here...">{{ form_data.get('notes', '') }}</textarea>
+
+      <div class="row">
+        <div>
+          <label>Output format</label>
+          <select name="format_type">
+            <option value="bullets" {% if form_data.get('format_type') == 'bullets' %}selected{% endif %}>Bullet points</option>
+            <option value="summary" {% if form_data.get('format_type') == 'summary' %}selected{% endif %}>Leadership summary</option>
+            <option value="script" {% if form_data.get('format_type') == 'script' %}selected{% endif %}>Spoken script</option>
+          </select>
+        </div>
+        <div>
+          <label>Tone</label>
+          <select name="tone">
+            <option value="professional" {% if form_data.get('tone') == 'professional' %}selected{% endif %}>Professional</option>
+            <option value="casual" {% if form_data.get('tone') == 'casual' %}selected{% endif %}>Casual</option>
+            <option value="concise" {% if form_data.get('tone') == 'concise' %}selected{% endif %}>Concise</option>
+          </select>
+        </div>
+      </div>
+
+      <button type="submit" class="btn-generate" id="gen-btn">Generate report</button>
+      <div class="spinner" id="spinner">Generating your report...</div>
+    </form>
+  </div>
+
+  {% if report %}
+  <div class="card">
+    <div class="output" id="report">{{ report }}</div>
+    <button class="copy-btn" onclick="copyReport(event)">Copy to clipboard</button>
+  </div>
+  {% endif %}
+
+  <script>
+    function showLoading() {
+      document.getElementById('gen-btn').disabled = true;
+      document.getElementById('gen-btn').innerText = 'Generating...';
+      document.getElementById('spinner').style.display = 'block';
+    }
+    function copyReport(event) {
+      const text = document.getElementById('report').innerText;
+      navigator.clipboard.writeText(text);
+      event.target.innerText = 'Copied!';
+      setTimeout(() => event.target.innerText = 'Copy to clipboard', 2000);
+    }
+  </script>
+</body>
+</html>

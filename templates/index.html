@@ -1,0 +1,254 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>PM Report Generator</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Arial, sans-serif;
+      background: #f4f6f9;
+      color: #111;
+      padding: 48px 20px;
+    }
+
+    .container { max-width: 780px; margin: 0 auto; }
+
+    .header { margin-bottom: 32px; }
+    .header h1 { font-size: 28px; font-weight: 700; color: #111; letter-spacing: -0.5px; }
+    .header p { color: #666; font-size: 15px; margin-top: 6px; }
+
+    .badge {
+      display: inline-block;
+      font-size: 11px;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      padding: 4px 10px;
+      border-radius: 20px;
+      background: #e8f0fe;
+      color: #3b5bdb;
+      margin-bottom: 14px;
+    }
+
+    .card {
+      background: #fff;
+      border: 1px solid #e2e8f0;
+      border-radius: 14px;
+      padding: 28px;
+      margin-bottom: 20px;
+    }
+
+    label {
+      font-size: 13px;
+      font-weight: 600;
+      color: #333;
+      display: block;
+      margin-bottom: 7px;
+    }
+
+    input[type="text"] {
+      width: 100%;
+      padding: 11px 14px;
+      font-size: 14px;
+      border: 1px solid #dde3ed;
+      border-radius: 8px;
+      margin-bottom: 20px;
+      color: #111;
+      background: #fafbfc;
+      outline: none;
+      transition: border-color 0.15s;
+    }
+
+    input[type="text"]:focus { border-color: #3b5bdb; background: #fff; }
+    input[type="text"]::placeholder { color: #aaa; }
+
+    textarea {
+      width: 100%;
+      height: 190px;
+      padding: 12px 14px;
+      font-size: 14px;
+      border: 1px solid #dde3ed;
+      border-radius: 8px;
+      resize: vertical;
+      color: #111;
+      background: #fafbfc;
+      outline: none;
+      line-height: 1.65;
+      transition: border-color 0.15s;
+    }
+
+    textarea:focus { border-color: #3b5bdb; background: #fff; }
+    textarea::placeholder { color: #aaa; }
+
+    .row { display: flex; gap: 14px; margin-top: 18px; }
+    .row > div { flex: 1; }
+
+    select {
+      width: 100%;
+      padding: 11px 14px;
+      font-size: 14px;
+      border: 1px solid #dde3ed;
+      border-radius: 8px;
+      background: #fafbfc;
+      color: #111;
+      outline: none;
+      cursor: pointer;
+      transition: border-color 0.15s;
+    }
+
+    select:focus { border-color: #3b5bdb; }
+
+    .btn-generate {
+      margin-top: 22px;
+      width: 100%;
+      padding: 13px;
+      font-size: 15px;
+      font-weight: 600;
+      border: none;
+      border-radius: 10px;
+      cursor: pointer;
+      background: #3b5bdb;
+      color: #fff;
+      letter-spacing: 0.01em;
+      transition: background 0.15s, transform 0.1s;
+    }
+
+    .btn-generate:hover { background: #2f4ac4; }
+    .btn-generate:active { transform: scale(0.99); }
+    .btn-generate:disabled { background: #a0aec0; cursor: not-allowed; }
+
+    .spinner {
+      display: none;
+      text-align: center;
+      padding: 10px 0 0;
+      font-size: 13px;
+      color: #888;
+    }
+
+    .output-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 18px;
+    }
+
+    .output-title {
+      font-size: 13px;
+      font-weight: 600;
+      color: #333;
+      text-transform: uppercase;
+      letter-spacing: 0.07em;
+    }
+
+    .copy-btn {
+      padding: 7px 16px;
+      background: #f1f3f9;
+      color: #3b5bdb;
+      border: 1px solid #dde3ed;
+      border-radius: 7px;
+      cursor: pointer;
+      font-size: 13px;
+      font-weight: 500;
+      transition: background 0.15s;
+    }
+
+    .copy-btn:hover { background: #e8f0fe; }
+
+    .divider {
+      border: none;
+      border-top: 1px solid #edf0f7;
+      margin-bottom: 18px;
+    }
+
+    .output {
+      white-space: pre-wrap;
+      font-size: 14px;
+      line-height: 1.85;
+      color: #222;
+    }
+
+    .error {
+      background: #fff5f5;
+      border: 1px solid #fcc;
+      color: #c53030;
+      padding: 12px 16px;
+      border-radius: 10px;
+      margin-bottom: 18px;
+      font-size: 14px;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+
+    <div class="header">
+      <div class="badge">AI-powered</div>
+      <h1>PM Report Generator</h1>
+      <p>Paste raw notes, pick a format, get a leadership-ready report instantly.</p>
+    </div>
+
+    {% if error %}
+    <div class="error">{{ error }}</div>
+    {% endif %}
+
+    <div class="card">
+      <form method="POST" onsubmit="showLoading()">
+        <label>Cycle or project name</label>
+        <input type="text" name="cycle_name" placeholder="e.g. Cycle 4 · April 1–14" value="{{ form_data.get('cycle_name', '') }}">
+
+        <label>Raw notes</label>
+        <textarea name="notes" placeholder="Paste your raw project notes here...">{{ form_data.get('notes', '') }}</textarea>
+
+        <div class="row">
+          <div>
+            <label>Output format</label>
+            <select name="format_type">
+              <option value="bullets" {% if form_data.get('format_type') == 'bullets' %}selected{% endif %}>Bullet points</option>
+              <option value="summary" {% if form_data.get('format_type') == 'summary' %}selected{% endif %}>Leadership summary</option>
+              <option value="script" {% if form_data.get('format_type') == 'script' %}selected{% endif %}>Spoken script</option>
+            </select>
+          </div>
+          <div>
+            <label>Tone</label>
+            <select name="tone">
+              <option value="professional" {% if form_data.get('tone') == 'professional' %}selected{% endif %}>Professional</option>
+              <option value="casual" {% if form_data.get('tone') == 'casual' %}selected{% endif %}>Casual</option>
+              <option value="concise" {% if form_data.get('tone') == 'concise' %}selected{% endif %}>Concise</option>
+            </select>
+          </div>
+        </div>
+
+        <button type="submit" class="btn-generate" id="gen-btn">Generate report</button>
+        <div class="spinner" id="spinner">Generating your report...</div>
+      </form>
+    </div>
+
+    {% if report %}
+    <div class="card">
+      <div class="output-header">
+        <span class="output-title">Generated report</span>
+        <button class="copy-btn" onclick="copyReport(event)">Copy to clipboard</button>
+      </div>
+      <hr class="divider">
+      <div class="output" id="report">{{ report }}</div>
+    </div>
+    {% endif %}
+
+  </div>
+
+  <script>
+    function showLoading() {
+      document.getElementById('gen-btn').disabled = true;
+      document.getElementById('gen-btn').innerText = 'Generating...';
+      document.getElementById('spinner').style.display = 'block';
+    }
+    function copyReport(event) {
+      const text = document.getElementById('report').innerText;
+      navigator.clipboard.writeText(text);
+      event.target.innerText = 'Copied!';
+      setTimeout(() => event.target.innerText = 'Copy to clipboard', 2000);
+    }
+  </script>
+</body>
+</html>
